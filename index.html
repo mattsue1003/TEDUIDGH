@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的餐盤 健康飲食小測驗</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+        }
+        .slide {
+            display: none;
+        }
+        .slide.active {
+            display: flex;
+        }
+        .option-label {
+            display: block;
+            padding: 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 0.5rem;
+            margin-bottom: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+        }
+        .option-label:hover {
+            border-color: #3b82f6;
+            background-color: #eff6ff;
+        }
+        .option-input:checked + .option-label {
+            border-color: #2563eb;
+            background-color: #dbeafe;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex flex-col items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="w-full max-w-2xl bg-white rounded-xl shadow-lg p-6 md:p-10 transition-all duration-500">
+
+        <!-- Slide 0: Title -->
+        <div class="slide active flex-col items-center justify-center text-center">
+            <h1 class="text-3xl md:text-4xl font-bold text-blue-600 mb-4">「我的餐盤」健康飲食小測驗</h1>
+            <p class="text-lg text-slate-600 mb-8">準備好測試您的健康知識了嗎？<br>測驗將會自動朗讀題目喔！</p>
+            <button onclick="nextSlide()" class="bg-blue-600 text-white font-bold py-3 px-8 rounded-lg text-xl hover:bg-blue-700 transition-transform transform hover:scale-105">開始測驗</button>
+        </div>
+
+        <!-- Questions and Answers -->
+        <script>
+            const quizData = [
+                // --- 是非題 ---
+                {
+                    type: 'tf',
+                    question: '【是非題 1】<br>每天早晚各喝一杯牛奶，可以幫助我們補充鈣質，預防骨質疏鬆。',
+                    answer: 'O',
+                    explanation: '答對了！乳製品是補充鈣質的重要來源，有助於維持骨骼健康。'
+                },
+                {
+                    type: 'tf',
+                    question: '【是非題 2】<br>只要是水果，不管吃多少都沒關係，因為水果很健康。',
+                    answer: 'X',
+                    explanation: '不對喔！水果雖然健康，但含有糖分，還是要注意份量，每餐一個拳頭大小就好。'
+                },
+                {
+                    type: 'tf',
+                    question: '【是非題 3】<br>為了健康，蔬菜要吃得比水果還多。',
+                    answer: 'O',
+                    explanation: '沒錯！蔬菜富含纖維素和多種維生素，份量應該要比水果多一些喔！'
+                },
+                {
+                    type: 'tf',
+                    question: '【是非題 4】<br>白米飯和糙米飯的營養價值差不多，所以吃哪一種都可以。',
+                    answer: 'X',
+                    explanation: '不對喔！糙米飯等全穀雜糧保留了更多維生素和纖維，比白米飯更營養。'
+                },
+                {
+                    type: 'tf',
+                    question: '【是非題 5】<br>每天都要吃肉，才能補充到足夠的蛋白質。',
+                    answer: 'X',
+                    explanation: '這個觀念不完全正確！除了肉類，豆製品、魚、蛋都是很好的蛋白質來源。'
+                },
+                {
+                    type: 'tf',
+                    question: '【是非題 6】<br>堅果很好，可以當零食一直吃。',
+                    answer: 'X',
+                    explanation: '不對喔！堅果的油脂含量高，雖然營養但要適量，每天一湯匙就好。'
+                },
+                {
+                    type: 'tf',
+                    question: '【是非題 7】<br>每一餐都要吃到蔬菜，而且最好是不同顏色的蔬菜。',
+                    answer: 'O',
+                    explanation: '答對了！攝取多樣化、不同顏色的蔬菜，可以獲得更全面的營養素。'
+                },
+                {
+                    type: 'tf',
+                    question: '【是非題 8】<br>如果不喜歡喝牛奶，可以用豆漿來代替，補充鈣質。',
+                    answer: 'X',
+                    explanation: '要注意喔！豆漿的鈣含量比牛奶低很多，不能完全用來取代牛奶補充鈣質。'
+                },
+                // --- 選擇題 ---
+                {
+                    type: 'mc',
+                    question: '【選擇題 1】<br>請問一天建議要喝多少牛奶才夠呢？',
+                    options: ['(A) 想到才喝', '(B) 每天一杯', '(C) 每天早晚各一杯'],
+                    answer: '(C) 每天早晚各一杯',
+                    explanation: '答對了！正確答案是 (C)。「每天早晚一杯奶」是「我的餐盤」口訣之一喔！'
+                },
+                {
+                    type: 'mc',
+                    question: '【選擇題 2】<br>每一餐的水果份量，大概是多少呢？',
+                    options: ['(A) 一個拳頭大', '(B) 一盤子', '(C) 想吃多少就吃多少'],
+                    answer: '(A) 一個拳頭大',
+                    explanation: '答對了！正確答案是 (A)。用自己的拳頭當比例尺，方便又準確。'
+                },
+                 {
+                    type: 'mc',
+                    question: '【選擇題 3】<br>哪一類的食物，每一餐要吃的份量最多？',
+                    options: ['(A) 水果', '(B) 蔬菜', '(C) 肉'],
+                    answer: '(B) 蔬菜',
+                    explanation: '答對了！正確答案是 (B)。蔬菜的份量要比水果多，也要跟飯量差不多。'
+                },
+                {
+                    type: 'mc',
+                    question: '【選擇題 4】<br>下面哪一種主食，是比較建議大家吃的？',
+                    options: ['(A) 白飯', '(B) 糙米飯', '(C) 麵包'],
+                    answer: '(B) 糙米飯',
+                    explanation: '答對了！正確答案是 (B)。糙米飯屬於全穀雜糧，比白飯、麵包更健康。'
+                },
+                {
+                    type: 'mc',
+                    question: '【選擇題 5】<br>豆、魚、蛋、肉這四樣，哪一樣是補充蛋白質的第一選擇？',
+                    options: ['(A) 豆製品', '(B) 魚', '(C) 肉'],
+                    answer: '(A) 豆製品',
+                    explanation: '答對了！正確答案是 (A)。植物性蛋白質是我們的首選，對身體負擔較小。'
+                },
+                 {
+                    type: 'mc',
+                    question: '【選擇題 6】<br>每天建議要吃多少的堅果才夠？',
+                    options: ['(A) 一大把', '(B) 一湯匙', '(C) 都不吃'],
+                    answer: '(B) 一湯匙',
+                    explanation: '答對了！正確答案是 (B)。一湯匙的量就夠了，大約是每餐一個指節的量。'
+                },
+                {
+                    type: 'mc',
+                    question: '【選擇題 7】<br>除了多吃蔬菜，還要注意什麼，才能吃得更健康？',
+                    options: ['(A) 只吃同一種蔬菜', '(B) 吃不同顏色的蔬菜', '(C) 只吃深綠色蔬菜'],
+                    answer: '(B) 吃不同顏色的蔬菜',
+                    explanation: '答對了！正確答案是 (B)。彩虹飲食法，攝取不同顏色的蔬菜，營養更均衡！'
+                },
+                {
+                    type: 'mc',
+                    question: '【選擇題 8】<br>「我的餐盤」中，哪兩樣東西的份量要一樣多？',
+                    options: ['(A) 飯和肉', '(B) 飯和菜', '(C) 菜和水果'],
+                    answer: '(B) 飯和菜',
+                    explanation: '答對了！正確答案是 (B)。記得口訣「飯跟蔬菜一樣多」！'
+                }
+            ];
+
+            const container = document.getElementById('quiz-container');
+            
+            // Generate slides from data
+            quizData.forEach((item, index) => {
+                // Question Slide
+                let questionHtml = `<div class="slide flex-col items-center justify-center text-center" data-type="question">`;
+                if (item.type === 'tf') {
+                    questionHtml += `<p class="text-2xl md:text-3xl mb-8 leading-relaxed">${item.question}</p>`;
+                } else { // mc
+                    questionHtml += `<p class="text-2xl md:text-3xl mb-6 text-left w-full leading-relaxed">${item.question}</p><div class="w-full text-left text-xl">`;
+                    item.options.forEach((opt, i) => {
+                        questionHtml += `
+                            <input type="radio" name="q${index}" id="q${index}o${i}" value="${opt}" class="sr-only option-input">
+                            <label for="q${index}o${i}" class="option-label">${opt}</label>
+                        `;
+                    });
+                    questionHtml += `</div>`;
+                }
+                questionHtml += `<button onclick="showAnswer()" class="mt-4 bg-green-500 text-white font-bold py-3 px-8 rounded-lg text-lg hover:bg-green-600 transition-transform transform hover:scale-105">看答案</button></div>`;
+                
+                container.innerHTML += questionHtml;
+
+                // Answer Slide
+                let answerHtml = `<div class="slide flex-col items-center justify-center text-center" data-type="answer">`;
+                if ((item.type === 'tf' && item.answer === 'O') || (item.type === 'mc')) {
+                    answerHtml += `<div class="text-green-500 mb-4"><svg xmlns="http://www.w3.org/2000/svg" class="h-20 w-20 mx-auto" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg></div>`;
+                } else {
+                     answerHtml += `<div class="text-red-500 mb-4"><svg xmlns="http://www.w3.org/2000/svg" class="h-20 w-20 mx-auto" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" /></svg></div>`;
+                }
+
+                answerHtml += `<p class="text-xl md:text-2xl font-bold mb-4">
+                    ${item.type === 'tf' ? `正確答案：${item.answer}` : ''}
+                    </p>`;
+                answerHtml += `<p class="text-lg md:text-xl bg-blue-50 p-4 rounded-lg leading-relaxed">${item.explanation}</p>`;
+                answerHtml += `<button onclick="nextSlide()" class="mt-8 bg-blue-600 text-white font-bold py-3 px-8 rounded-lg text-lg hover:bg-blue-700 transition-transform transform hover:scale-105">下一題</button></div>`;
+                container.innerHTML += answerHtml;
+            });
+            
+            // Add End Slide
+            container.innerHTML += `<div class="slide flex-col items-center justify-center text-center">
+                <h2 class="text-3xl md:text-4xl font-bold text-blue-600 mb-4">測驗結束！</h2>
+                <p class="text-lg text-slate-600 mb-8">大家都表現得太棒了！希望今天的課程對大家有幫助！</p>
+                <button onclick="restartQuiz()" class="bg-blue-600 text-white font-bold py-3 px-8 rounded-lg text-xl hover:bg-blue-700 transition-transform transform hover:scale-105">再測一次</button>
+            </div>`;
+        </script>
+
+        <!-- Navigation -->
+        <div id="navigation" class="mt-6 flex justify-between items-center w-full">
+            <button id="prevBtn" onclick="prevSlide()" class="bg-slate-300 text-slate-700 font-bold py-2 px-4 rounded-lg hover:bg-slate-400 transition invisible">&lt; 上一頁</button>
+            <span id="slide-counter" class="text-slate-500 font-medium"></span>
+            <button id="nextBtn" onclick="nextSlide()" class="bg-slate-300 text-slate-700 font-bold py-2 px-4 rounded-lg hover:bg-slate-400 transition invisible">下一頁 &gt;</button>
+        </div>
+
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const slideCounter = document.getElementById('slide-counter');
+        const navContainer = document.getElementById('navigation');
+
+        // --- NEW --- Text-to-Speech function
+        function speakText(text) {
+            window.speechSynthesis.cancel(); // Stop any previous speech
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'zh-TW'; // Set language to Traditional Chinese (Taiwan)
+            utterance.rate = 0.9; // Slightly slower for clarity
+            utterance.pitch = 1;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function showSlide(n) {
+            slides.forEach(slide => slide.classList.remove('active'));
+            slides[n].classList.add('active');
+            updateNav();
+
+            // --- MODIFIED ---
+            // Stop any speech when changing slides
+            window.speechSynthesis.cancel(); 
+            
+            const currentSlideElement = slides[n];
+            const slideType = currentSlideElement.getAttribute('data-type');
+
+            // If it's a question slide, read the question and options
+            if (slideType === 'question') {
+                const questionElement = currentSlideElement.querySelector('p');
+                let textToSpeak = questionElement.innerText;
+
+                const options = currentSlideElement.querySelectorAll('.option-label');
+                if (options.length > 0) {
+                    options.forEach(option => {
+                        textToSpeak += `. ${option.innerText}`;
+                    });
+                }
+                
+                // Use a small delay to ensure the slide is visible before speaking
+                setTimeout(() => {
+                    speakText(textToSpeak);
+                }, 300);
+            }
+        }
+        
+        function updateNav() {
+            // Hide nav on first and last slide
+            if (currentSlide === 0 || currentSlide === totalSlides - 1) {
+                navContainer.classList.add('invisible');
+            } else {
+                navContainer.classList.remove('invisible');
+            }
+            
+            // Update slide counter
+            const slideType = slides[currentSlide].getAttribute('data-type');
+            if(slideType === 'question'){
+                 const questionNumber = Math.ceil(currentSlide / 2);
+                 slideCounter.textContent = `第 ${questionNumber} 題 / ${quizData.length}`;
+            } else if (slideType === 'answer'){
+                 const questionNumber = Math.floor(currentSlide / 2);
+                 slideCounter.textContent = `第 ${questionNumber} 題解答`;
+            } else {
+                 slideCounter.textContent = '';
+            }
+            
+            // Hide/Show prev/next buttons
+            prevBtn.classList.toggle('invisible', currentSlide <= 1 || currentSlide === totalSlides - 1);
+            nextBtn.classList.toggle('invisible', true); // Hide the main next button, using custom buttons on slides
+        }
+
+        function showAnswer(){
+            // Stop speech before showing the answer
+            window.speechSynthesis.cancel();
+            currentSlide++;
+            showSlide(currentSlide);
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                showSlide(currentSlide);
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                // If on an answer page, go to the corresponding question page
+                if (slides[currentSlide].getAttribute('data-type') === 'answer') {
+                    currentSlide--;
+                } 
+                // If on a question page, go to the previous answer page
+                else if (slides[currentSlide].getAttribute('data-type') === 'question' && currentSlide > 1) {
+                    currentSlide--;
+                }
+                showSlide(currentSlide);
+            }
+        }
+        
+        function restartQuiz(){
+            currentSlide = 0;
+            showSlide(currentSlide);
+        }
+
+        // Initial setup
+        showSlide(currentSlide);
+    </script>
+</body>
+</html>
+
